@@ -1,0 +1,26 @@
+flowchart TD
+    A["Start Training Loop"] --> B["Set model to train mode: model.train()"]
+    B --> C{"For each batch in train_loader"}
+    C --> D["Move to device: inputs, labels = inputs.to(device), labels.to(device)"]
+    D --> E["Zero gradients: optimizer.zero_grad()"]
+    E --> F["Forward pass: outputs = model(inputs)"]
+    F --> G["Compute loss: loss = criterion(outputs, labels)"]
+    G --> H["Backward pass: loss.backward()"]
+    H --> I["Update weights: optimizer.step()"]
+    I --> J["Accumulate running_loss"]
+    J --> C
+
+    C --> K["Switch to eval mode: model.eval()"]
+    K --> L["Disable grads: with torch.no_grad()"]
+    L --> M{"For each batch in val_loader"}
+    M --> N["Forward: outputs = model(inputs)"]
+    N --> O["Accumulate val_loss: val_loss += criterion(...).item()"]
+    O --> P["Predictions: _, preds = torch.max(outputs, 1)"]
+    P --> Q["Update metrics: total += labels.size(0); correct += (preds == labels).sum()"]
+    Q --> M
+
+    M --> R["Compute epoch metrics: avg_val_loss = val_loss / len(val_loader); val_acc = 100*correct/total"]
+    R --> S["Log metrics per epoch"]
+    S --> T{"More epochs?"}
+    T -- "Yes" --> B
+    T -- "No" --> U["Finish"]

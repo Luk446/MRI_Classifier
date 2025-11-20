@@ -1,0 +1,36 @@
+classDiagram
+    class nn_Module {
+        <<abstract>>
+        +forward(x)
+    }
+
+    nn_Module <|-- MRIClassifier
+
+    class MRIClassifier {
+        +num_classes : int
+        +act_func
+        +features : nn.Sequential
+        +avgpool : nn.AdaptiveAvgPool2d
+        +classifier : nn.Sequential
+        +forward(x)
+    }
+
+    class activation_factory {
+        +__call__() : act_func
+    }
+
+    MRIClassifier --> activation_factory : uses
+    MRIClassifier --> Features
+    MRIClassifier --> Classifier
+
+    class Features {
+        +ConvolutionalLayers()
+        +BatchNormalization()
+        +Activation()
+        +Pooling()
+    }
+
+    class Classifier {
+        +Dropout()
+        +FullyConnectedLayer()
+    }
